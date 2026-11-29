@@ -3,11 +3,13 @@ import { redirect } from 'next/navigation'
 
 import Sidebar from '@/components/layout/Sidebar'
 import TopBar from '@/components/layout/TopBar'
+import BillingNotice from '@/components/subscription/BillingNotice'
 import TrialNotice from '@/components/subscription/TrialNotice'
 import {
   getAuthenticatedShellData,
   getPendingAlertsCountForClinic,
 } from '@/lib/authenticated-shell'
+import { resolveBillingIssue } from '@/lib/plans/billing-status'
 import { resolveTrialStatus } from '@/lib/plans/trial-status'
 
 async function TopBarWithPendingAlerts({ clinicId }: { clinicId: string }) {
@@ -30,6 +32,8 @@ export default async function AuthenticatedShellLayout({
   }
 
   const teste = resolveTrialStatus(shellData.subscription)
+  const cobranca = resolveBillingIssue(shellData.subscription)
+  const isOwner = shellData.profile.role === 'OWNER'
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -57,7 +61,9 @@ export default async function AuthenticatedShellLayout({
           <TopBarWithPendingAlerts clinicId={shellData.profile.clinic_id} />
         </Suspense>
 
-        <TrialNotice resolucao={teste} podeAssinar={shellData.profile.role === 'OWNER'} />
+        {/* Excludentes: o teste só fala de TRIALING, a cobrança de PAST_DUE/CANCELED. */}
+        <TrialNotice resolucao={teste} podeAssinar={isOwner} />
+        <BillingNotice problema={cobranca} podeResolver={isOwner} />
 
         <main className={mainClassName}>
           {children}
