@@ -3,11 +3,14 @@ import { redirect } from 'next/navigation'
 
 import Sidebar from '@/components/layout/Sidebar'
 import TopBar from '@/components/layout/TopBar'
+import AccessBlockedScreen from '@/components/subscription/AccessBlockedScreen'
+import BillingNotice from '@/components/subscription/BillingNotice'
 import TrialNotice from '@/components/subscription/TrialNotice'
 import {
   getAuthenticatedShellData,
   getPendingAlertsCountForClinic,
 } from '@/lib/authenticated-shell'
+import { resolveBillingIssue } from '@/lib/plans/billing-status'
 import { resolveTrialStatus } from '@/lib/plans/trial-status'
 
 async function TopBarWithPendingAlerts({ clinicId }: { clinicId: string }) {
@@ -30,6 +33,11 @@ export default async function AuthenticatedShellLayout({
   }
 
   const teste = resolveTrialStatus(shellData.subscription)
+  const cobranca = resolveBillingIssue(shellData.subscription)
+  const isOwner = shellData.profile.role === 'OWNER'
+  // Assinatura encerrada bloqueia o painel inteiro, Essencial incluído. Pagamento
+  // pendente não: o Stripe ainda está tentando, e a faixa basta.
+  const bloqueado = cobranca === 'assinatura-encerrada'
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -57,10 +65,12 @@ export default async function AuthenticatedShellLayout({
           <TopBarWithPendingAlerts clinicId={shellData.profile.clinic_id} />
         </Suspense>
 
-        <TrialNotice resolucao={teste} podeAssinar={shellData.profile.role === 'OWNER'} />
+        {/* Excludentes: o teste só fala de TRIALING, a cobrança de PAST_DUE/CANCELED. */}
+        <TrialNotice resolucao={teste} podeAssinar={isOwner} />
+        {!bloqueado && <BillingNotice problema={cobranca} podeResolver={isOwner} />}
 
         <main className={mainClassName}>
-          {children}
+          {bloqueado ? <AccessBlockedScreen podeReativar={isOwner} /> : children}
         </main>
       </div>
     </div>
