@@ -1,15 +1,18 @@
 import React, { Suspense } from 'react'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import Sidebar from '@/components/layout/Sidebar'
 import TopBar from '@/components/layout/TopBar'
 import AccessBlockedScreen from '@/components/subscription/AccessBlockedScreen'
 import BillingNotice from '@/components/subscription/BillingNotice'
+import ReadOnlyNotice from '@/components/subscription/ReadOnlyNotice'
 import TrialNotice from '@/components/subscription/TrialNotice'
 import {
   getAuthenticatedShellData,
   getPendingAlertsCountForClinic,
 } from '@/lib/authenticated-shell'
+import { isReadOnlyPathWhileBlocked, PATHNAME_HEADER } from '@/lib/plans/access-block'
 import { resolveBillingIssue } from '@/lib/plans/billing-status'
 import { resolveTrialStatus } from '@/lib/plans/trial-status'
 
@@ -35,9 +38,12 @@ export default async function AuthenticatedShellLayout({
   const teste = resolveTrialStatus(shellData.subscription)
   const cobranca = resolveBillingIssue(shellData.subscription)
   const isOwner = shellData.profile.role === 'OWNER'
-  // Assinatura encerrada bloqueia o painel inteiro, Essencial incluído. Pagamento
-  // pendente não: o Stripe ainda está tentando, e a faixa basta.
-  const bloqueado = cobranca === 'assinatura-encerrada'
+  // Assinatura encerrada bloqueia o painel, Essencial incluído — menos a consulta
+  // de pacientes, que segue em somente leitura. Pagamento pendente não bloqueia:
+  // o Stripe ainda está tentando, e a faixa basta.
+  const encerrada = cobranca === 'assinatura-encerrada'
+  const somenteLeitura = encerrada && isReadOnlyPathWhileBlocked(headers().get(PATHNAME_HEADER))
+  const bloqueado = encerrada && !somenteLeitura
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -67,7 +73,8 @@ export default async function AuthenticatedShellLayout({
 
         {/* Excludentes: o teste só fala de TRIALING, a cobrança de PAST_DUE/CANCELED. */}
         <TrialNotice resolucao={teste} podeAssinar={isOwner} />
-        {!bloqueado && <BillingNotice problema={cobranca} podeResolver={isOwner} />}
+        {!encerrada && <BillingNotice problema={cobranca} podeResolver={isOwner} />}
+        {somenteLeitura && <ReadOnlyNotice podeReativar={isOwner} />}
 
         <main className={mainClassName}>
           {bloqueado ? <AccessBlockedScreen podeReativar={isOwner} /> : children}

@@ -19,6 +19,7 @@ import { listReferrersWithPendingCount } from '@/lib/referrers/referrers-data'
 import { mapReferrersToRows } from '@/lib/referrers/referrers-mappers'
 import ChargeConsultationButton from '@/components/financeiro/ChargeConsultationButton'
 import { hasFeature } from '@/lib/features'
+import { isClinicReadOnly } from '@/lib/plans/read-only-mode'
 import { getConsultationPriceCents } from '@/lib/financeiro/financeiro-data'
 import { formatCurrency } from '@/lib/financeiro/financeiro-normalizers'
 import PatientsListFilters from '@/components/patients/PatientsListFilters'
@@ -87,7 +88,10 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
   }
 
   const clinicId = shellData.profile.clinic_id
-  const activeTab = parsePatientsTab(searchParams?.tab)
+  // Somente leitura (assinatura encerrada): só a aba de pacientes. Indicantes
+  // é operação de caixa, não consulta de ficha.
+  const somenteLeitura = await isClinicReadOnly()
+  const activeTab = somenteLeitura ? 'pacientes' : parsePatientsTab(searchParams?.tab)
   const search = searchParams?.search || ''
   const page = Number(searchParams?.page) || 1
   const sort = parsePatientSort(searchParams?.sort)
@@ -190,15 +194,17 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
           </div>
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[240px]">
-            <Link href="/patients/new">
-              <Button
-                className="h-11 w-full gap-2 rounded-xl font-semibold shadow-lg shadow-primary/15"
-                data-cy="new-patient-button"
-              >
-                <Plus className="h-4.5 w-4.5" />
-                Cadastrar Paciente
-              </Button>
-            </Link>
+            {!somenteLeitura && (
+              <Link href="/patients/new">
+                <Button
+                  className="h-11 w-full gap-2 rounded-xl font-semibold shadow-lg shadow-primary/15"
+                  data-cy="new-patient-button"
+                >
+                  <Plus className="h-4.5 w-4.5" />
+                  Cadastrar Paciente
+                </Button>
+              </Link>
+            )}
             <div className="rounded-2xl border border-border bg-card/70 p-3 text-xs text-muted-foreground shadow-sm backdrop-blur">
               <p className="font-semibold text-foreground">Resumo da lista</p>
               <p className="mt-1 leading-5">
@@ -211,7 +217,7 @@ export default async function PatientsPage({ searchParams }: PatientsPageProps) 
         </div>
       </section>
 
-      <PatientsTabs activeTab={activeTab} />
+      {!somenteLeitura && <PatientsTabs activeTab={activeTab} />}
 
       {activeTab === 'indicantes' ? (
         <ReferrersTab rows={referrerRows} />

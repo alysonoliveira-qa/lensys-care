@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { Lock } from 'lucide-react'
 
 import PlanActivationCards from '@/app/dashboard/planos/PlanActivationCards'
@@ -25,6 +26,12 @@ export default function AccessBlockedScreen({ podeReativar }: AccessBlockedScree
           {podeReativar
             ? 'O acesso ao sistema fica suspenso até a assinatura ser reativada. Seus dados continuam guardados: escolha um plano abaixo para voltar a usar.'
             : 'O acesso ao sistema fica suspenso até a assinatura ser reativada. Seus dados continuam guardados. Fale com o proprietário da clínica para reativar.'}
+        </p>
+        <p className="text-sm leading-6 text-muted-foreground">
+          As fichas dos pacientes seguem disponíveis para consulta e impressão.{' '}
+          <Link href="/patients" className="font-semibold text-primary underline-offset-4 hover:underline">
+            Consultar fichas
+          </Link>
         </p>
       </section>
 
