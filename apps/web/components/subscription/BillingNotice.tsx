@@ -18,7 +18,7 @@ const TEXTOS: Record<Exclude<ProblemaDeCobranca, 'nenhum'>, { titulo: string; co
   },
   'assinatura-encerrada': {
     titulo: 'Sua assinatura foi encerrada.',
-    complemento: 'O acesso segue liberado, mas a mensalidade não está sendo paga.',
+    complemento: 'Reative para voltar a ter os recursos do seu plano.',
   },
 }
 
