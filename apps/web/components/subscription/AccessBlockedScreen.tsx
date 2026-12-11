@@ -4,7 +4,11 @@ import { Lock } from 'lucide-react'
 
 import PlanActivationCards from '@/app/dashboard/planos/PlanActivationCards'
 import { prisma } from '@/lib/db'
-import { buildCanceledReason, CANCELED_REACTIVATION_NOTE } from '@/lib/plans/billing-messages'
+import {
+  buildCanceledReason,
+  CANCELED_REACTIVATION_NOTE,
+  SUPPORT_EMAIL,
+} from '@/lib/plans/billing-messages'
 
 export interface AccessBlockedScreenProps {
   clinicId: string
@@ -40,6 +44,17 @@ export default async function AccessBlockedScreen({ clinicId, podeReativar }: Ac
           {podeReativar
             ? CANCELED_REACTIVATION_NOTE
             : 'Fale com o proprietário da clínica para reativar a assinatura.'}
+        </p>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Já pagou e continua vendo esta tela? Escreva para{' '}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Assinatura encerrada')}`}
+            className="font-semibold text-primary underline-offset-4 hover:underline"
+            data-cy="access-blocked-support"
+          >
+            {SUPPORT_EMAIL}
+          </a>
+          .
         </p>
         <p className="text-sm leading-6 text-muted-foreground">
           As fichas dos pacientes seguem disponíveis para consulta e impressão.{' '}

@@ -73,3 +73,6 @@ export function buildCanceledReason(ultimaFalha: UltimaFalha | null): string {
 export const CANCELED_REACTIVATION_NOTE =
   'Para voltar a usar, escolha um plano abaixo: isso abre uma assinatura nova e cobra a primeira mensalidade na hora. ' +
   'Pagar uma mensalidade atrasada depois do encerramento não reativa a assinatura.'
+
+/** Contato para quem pagou e continua bloqueado — o caso que o texto acima não resolve. */
+export const SUPPORT_EMAIL = 'alnacoretec@gmail.com'
