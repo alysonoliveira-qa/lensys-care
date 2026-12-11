@@ -3,8 +3,11 @@ import Link from 'next/link'
 import { Lock } from 'lucide-react'
 
 import PlanActivationCards from '@/app/dashboard/planos/PlanActivationCards'
+import { prisma } from '@/lib/db'
+import { buildCanceledReason, CANCELED_REACTIVATION_NOTE } from '@/lib/plans/billing-messages'
 
 export interface AccessBlockedScreenProps {
+  clinicId: string
   /** Só o OWNER assina — os demais recebem a explicação e quem procurar. */
   podeReativar: boolean
 }
@@ -14,7 +17,15 @@ export interface AccessBlockedScreenProps {
  * encerrada no Stripe. Os planos ficam aqui mesmo, e não em `/subscription`,
  * para que reativar não dependa de a rota de planos escapar do bloqueio.
  */
-export default function AccessBlockedScreen({ podeReativar }: AccessBlockedScreenProps) {
+export default async function AccessBlockedScreen({ clinicId, podeReativar }: AccessBlockedScreenProps) {
+  // A cobrança falha mais recente explica o encerramento. Paga depois do fim
+  // (status já SUCCEEDED) ela some daqui, e o texto não chuta motivo.
+  const ultimaFalha = await prisma.payment.findFirst({
+    where: { clinic_id: clinicId, status: 'FAILED' },
+    orderBy: { created_at: 'desc' },
+    select: { amount_cents: true, created_at: true },
+  })
+
   return (
     <div className="mx-auto max-w-5xl space-y-7" data-cy="access-blocked">
       <section className="space-y-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-6">
@@ -23,9 +34,12 @@ export default function AccessBlockedScreen({ podeReativar }: AccessBlockedScree
           <h1 className="text-xl font-bold">Sua assinatura foi encerrada</h1>
         </div>
         <p className="text-sm leading-6 text-muted-foreground">
+          {buildCanceledReason(ultimaFalha)} Seus dados continuam guardados.
+        </p>
+        <p className="text-sm leading-6 text-muted-foreground">
           {podeReativar
-            ? 'O acesso ao sistema fica suspenso até a assinatura ser reativada. Seus dados continuam guardados: escolha um plano abaixo para voltar a usar.'
-            : 'O acesso ao sistema fica suspenso até a assinatura ser reativada. Seus dados continuam guardados. Fale com o proprietário da clínica para reativar.'}
+            ? CANCELED_REACTIVATION_NOTE
+            : 'Fale com o proprietário da clínica para reativar a assinatura.'}
         </p>
         <p className="text-sm leading-6 text-muted-foreground">
           As fichas dos pacientes seguem disponíveis para consulta e impressão.{' '}
