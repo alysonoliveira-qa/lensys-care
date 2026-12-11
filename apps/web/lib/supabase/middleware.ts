@@ -11,13 +11,23 @@ import {
   startPerformanceStep,
   startPerformanceTimer,
 } from '@/lib/performance'
+import { PATHNAME_HEADER } from '@/lib/plans/access-block'
 
 export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
+  // O layout do painel não recebe a rota. Com a assinatura encerrada ele precisa
+  // dela para liberar só a consulta de pacientes (ver `lib/plans/access-block.ts`).
+  // Clona a cada uso para levar junto os cookies que o Supabase renovar.
+  const forwardHeaders = () => {
+    const headers = new Headers(request.headers)
+    headers.set(PATHNAME_HEADER, pathname)
+    return headers
+  }
+
   let response = NextResponse.next({
     request: {
-      headers: request.headers,
+      headers: forwardHeaders(),
     },
   })
 
@@ -65,7 +75,7 @@ export async function updateSession(request: NextRequest) {
           )
           response = NextResponse.next({
             request: {
-              headers: request.headers,
+              headers: forwardHeaders(),
             },
           })
           cookiesToSet.forEach(({ name, value, options }) =>

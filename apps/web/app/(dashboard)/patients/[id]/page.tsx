@@ -13,6 +13,7 @@ import PatientRecallsCard from '@/components/patients/PatientRecallsCard'
 import PatientSummaryCard from '@/components/patients/PatientSummaryCard'
 import ChargeConsultationButton from '@/components/financeiro/ChargeConsultationButton'
 import { hasFeature } from '@/lib/features'
+import { isClinicReadOnly } from '@/lib/plans/read-only-mode'
 import { getConsultationPriceCents } from '@/lib/financeiro/financeiro-data'
 import { formatCurrency } from '@/lib/financeiro/financeiro-normalizers'
 import { getPatientDetailPageData } from '@/lib/patients/patient-detail-data'
@@ -52,6 +53,7 @@ export default async function PatientDetailPage({ params }: PatientDetailPagePro
 
   // O botao de cobranca so existe no Professional. O gate real esta na server
   // action; isto aqui e para nao mostrar afordancia que vai ser negada.
+  const somenteLeitura = await isClinicReadOnly()
   const podeCobrar = await hasFeature(patient.clinic_id, 'financeiro')
   const precoCents = podeCobrar ? await getConsultationPriceCents(patient.clinic_id) : null
 
@@ -59,7 +61,11 @@ export default async function PatientDetailPage({ params }: PatientDetailPagePro
 
   return (
     <div className="space-y-8 select-none">
-      <PatientDetailHeader patientId={patient.id} hasExams={patient.exams.length > 0} />
+      <PatientDetailHeader
+        patientId={patient.id}
+        hasExams={patient.exams.length > 0}
+        somenteLeitura={somenteLeitura}
+      />
 
       {podeCobrar ? (
         <div className="flex justify-end">
@@ -93,7 +99,11 @@ export default async function PatientDetailPage({ params }: PatientDetailPagePro
                 Histórico de Exames
               </h3>
             </div>
-            <PatientExamHistory exams={patient.exams} patientId={patient.id} />
+            <PatientExamHistory
+              exams={patient.exams}
+              patientId={patient.id}
+              somenteLeitura={somenteLeitura}
+            />
           </div>
         </div>
       </div>

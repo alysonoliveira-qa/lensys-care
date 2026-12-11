@@ -7,11 +7,14 @@ import { Button } from '@/components/ui/button'
 interface PatientDetailHeaderProps {
   patientId: string
   hasExams: boolean
+  /** Assinatura encerrada: a ficha fica só para consulta, sem ações. */
+  somenteLeitura?: boolean
 }
 
 export default function PatientDetailHeader({
   patientId,
   hasExams,
+  somenteLeitura = false,
 }: PatientDetailHeaderProps) {
   return (
     <section className="relative overflow-hidden rounded-[28px] border border-violet-100 bg-gradient-to-br from-white via-violet-50/70 to-indigo-50/90 p-6 shadow-sm shadow-violet-100/50 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950">
@@ -50,31 +53,33 @@ export default function PatientDetailHeader({
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[260px]">
-          <Link href={`/exams/new?patientId=${patientId}`}>
-            <Button
-              className="h-11 w-full gap-2 rounded-xl bg-indigo-600 font-semibold shadow-lg shadow-indigo-500/15 hover:bg-indigo-500"
-              data-cy="new-exam-button"
-            >
-              <FilePlus2 className="h-4.5 w-4.5" />
-              Lançar Novo Exame
-            </Button>
-          </Link>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href={`/patients/${patientId}/edit`} className="flex-1">
+        {!somenteLeitura && (
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[260px]">
+            <Link href={`/exams/new?patientId=${patientId}`}>
               <Button
-                variant="outline"
-                className="h-11 w-full gap-2 rounded-xl border-slate-200 font-semibold dark:border-slate-800"
-                data-cy="edit-patient-button"
+                className="h-11 w-full gap-2 rounded-xl bg-indigo-600 font-semibold shadow-lg shadow-indigo-500/15 hover:bg-indigo-500"
+                data-cy="new-exam-button"
               >
-                <Edit3 className="h-4.5 w-4.5" />
-                Editar Paciente
+                <FilePlus2 className="h-4.5 w-4.5" />
+                Lançar Novo Exame
               </Button>
             </Link>
-            <DeletePatientButton patientId={patientId} hasExams={hasExams} />
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href={`/patients/${patientId}/edit`} className="flex-1">
+                <Button
+                  variant="outline"
+                  className="h-11 w-full gap-2 rounded-xl border-slate-200 font-semibold dark:border-slate-800"
+                  data-cy="edit-patient-button"
+                >
+                  <Edit3 className="h-4.5 w-4.5" />
+                  Editar Paciente
+                </Button>
+              </Link>
+              <DeletePatientButton patientId={patientId} hasExams={hasExams} />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   )

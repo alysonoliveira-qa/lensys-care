@@ -33,11 +33,14 @@ export type PatientExamHistoryItem = {
 interface PatientExamHistoryProps {
   exams: PatientExamHistoryItem[]
   patientId: string
+  /** Assinatura encerrada: só imprimir; editar, excluir e lançar somem. */
+  somenteLeitura?: boolean
 }
 
 export default function PatientExamHistory({
   exams: initialExams,
   patientId,
+  somenteLeitura = false,
 }: PatientExamHistoryProps) {
   const [exams, setExams] = useState(initialExams)
 
@@ -55,15 +58,17 @@ export default function PatientExamHistory({
             O primeiro exame aparecerá aqui assim que for registrado.
           </p>
         </div>
-        <Link href={`/exams/new?patientId=${patientId}`} className="mt-2">
-          <Button
-            size="sm"
-            className="h-10 rounded-xl bg-indigo-600 px-4 font-semibold hover:bg-indigo-500"
-            data-cy="start-first-exam-button"
-          >
-            Iniciar Primeiro Exame
-          </Button>
-        </Link>
+        {!somenteLeitura && (
+          <Link href={`/exams/new?patientId=${patientId}`} className="mt-2">
+            <Button
+              size="sm"
+              className="h-10 rounded-xl bg-indigo-600 px-4 font-semibold hover:bg-indigo-500"
+              data-cy="start-first-exam-button"
+            >
+              Iniciar Primeiro Exame
+            </Button>
+          </Link>
+        )}
       </div>
     )
   }
@@ -92,18 +97,20 @@ export default function PatientExamHistory({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/exams/${exam.id}/edit`} prefetch={false}>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-8 gap-1.5 rounded-lg border-slate-200 px-2.5 text-[11px] font-semibold dark:border-slate-800"
-                    data-cy="edit-exam-button"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    Editar
-                  </Button>
-                </Link>
+                {!somenteLeitura && (
+                  <Link href={`/exams/${exam.id}/edit`} prefetch={false}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 gap-1.5 rounded-lg border-slate-200 px-2.5 text-[11px] font-semibold dark:border-slate-800"
+                      data-cy="edit-exam-button"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      Editar
+                    </Button>
+                  </Link>
+                )}
                 <Link href={`/exams/${exam.id}/print`} prefetch={false}>
                   <Button
                     type="button"
@@ -116,14 +123,16 @@ export default function PatientExamHistory({
                     Imprimir
                   </Button>
                 </Link>
-                <DeleteExamButton
-                  examId={exam.id}
-                  onDeleted={(deletedExamId) => {
-                    setExams((currentExams) =>
-                      currentExams.filter((currentExam) => currentExam.id !== deletedExamId)
-                    )
-                  }}
-                />
+                {!somenteLeitura && (
+                  <DeleteExamButton
+                    examId={exam.id}
+                    onDeleted={(deletedExamId) => {
+                      setExams((currentExams) =>
+                        currentExams.filter((currentExam) => currentExam.id !== deletedExamId)
+                      )
+                    }}
+                  />
+                )}
               </div>
             </div>
           </div>
