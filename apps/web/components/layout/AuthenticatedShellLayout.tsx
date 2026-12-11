@@ -73,11 +73,19 @@ export default async function AuthenticatedShellLayout({
 
         {/* Excludentes: o teste só fala de TRIALING, a cobrança de PAST_DUE/CANCELED. */}
         <TrialNotice resolucao={teste} podeAssinar={isOwner} />
-        {!encerrada && <BillingNotice problema={cobranca} podeResolver={isOwner} />}
+        {!encerrada && (
+          <BillingNotice
+            problema={cobranca}
+            clinicId={shellData.profile.clinic_id}
+            podeResolver={isOwner}
+          />
+        )}
         {somenteLeitura && <ReadOnlyNotice podeReativar={isOwner} />}
 
         <main className={mainClassName}>
-          {bloqueado ? <AccessBlockedScreen podeReativar={isOwner} /> : children}
+          {bloqueado ? (
+            <AccessBlockedScreen clinicId={shellData.profile.clinic_id} podeReativar={isOwner} />
+          ) : children}
         </main>
       </div>
     </div>

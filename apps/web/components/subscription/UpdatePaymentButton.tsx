@@ -7,7 +7,12 @@ import { useState } from 'react'
  * cartão. Mandar para `/subscription` primeiro só acrescentaria um clique a
  * quem já está com o pagamento atrasado.
  */
-export default function UpdatePaymentButton() {
+export default function UpdatePaymentButton({
+  variant = 'primary',
+}: {
+  /** `secondary` quando há um "Pagar agora" ao lado, que é a ação principal. */
+  variant?: 'primary' | 'secondary'
+}) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -33,16 +38,20 @@ export default function UpdatePaymentButton() {
   }
 
   return (
-    <span className="ml-auto flex items-center gap-2">
+    <span className="flex items-center gap-2">
       {error && <span className="text-xs font-medium text-red-600">{error}</span>}
       <button
         type="button"
         onClick={openPortal}
         disabled={loading}
         data-cy="billing-notice-update-payment"
-        className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        className={
+          variant === 'primary'
+            ? 'rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60'
+            : 'rounded-md border border-amber-600/40 px-3 py-1.5 text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-60'
+        }
       >
-        {loading ? 'Abrindo...' : 'Atualizar pagamento'}
+        {loading ? 'Abrindo...' : 'Trocar cartão'}
       </button>
     </span>
   )
